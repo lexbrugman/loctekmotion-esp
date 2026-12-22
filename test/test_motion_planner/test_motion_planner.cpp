@@ -502,6 +502,25 @@ void test_a_new_travel_can_be_cancelled_again() {
   TEST_ASSERT_EQUAL(2, countFrames(rec, desk_cmd::Cancel));
 }
 
+void test_a_key_sent_before_the_millis_rollover_does_not_block_a_later_cancel() {
+  // A preset pressed from HA shortly before millis() wraps must not count as
+  // "sent during this travel" for travel that starts after the wrap.
+  Recorder rec;
+  DeskMotionPlanner p(kMin, kMax, kSettings, kTunables, std::ref(rec));
+  const uint32_t before_wrap = 0xffff0000u;
+  p.tick(before_wrap, true, 80.0f, kFresh);
+  p.issue(desk_cmd::Preset2, before_wrap);
+  p.tick(before_wrap + kSettings.wake_settle, true, 80.0f, kFresh);  // key goes out
+  TEST_ASSERT_EQUAL(1, countFrames(rec, desk_cmd::Preset2));
+
+  // After the wrap, a handset preset sets the desk travelling.
+  p.tick(100000, true, 81.0f, kFresh);
+  p.tick(100100, true, 81.3f, kFresh);
+  p.halt(100150);
+  p.tick(100150 + kSettings.wake_settle, true, 81.9f, kFresh);
+  TEST_ASSERT_EQUAL(1, countFrames(rec, desk_cmd::Cancel));
+}
+
 void test_stop_after_a_preset_cancelled_the_travel_sends_no_cancel() {
   // A preset pressed from HA during travel cancels it too (that's how the
   // box behaves); a STOP right after must not add a key of its own.
@@ -1058,6 +1077,7 @@ int main(int, char**) {
   RUN_TEST(test_a_new_command_drops_a_pending_cancel);
   RUN_TEST(test_a_second_stop_during_the_same_travel_sends_no_second_cancel);
   RUN_TEST(test_a_new_travel_can_be_cancelled_again);
+  RUN_TEST(test_a_key_sent_before_the_millis_rollover_does_not_block_a_later_cancel);
   RUN_TEST(test_stop_after_a_preset_cancelled_the_travel_sends_no_cancel);
   RUN_TEST(test_a_slider_command_replaces_a_queued_preset);
   RUN_TEST(test_halt_leaves_an_idle_desk_alone);

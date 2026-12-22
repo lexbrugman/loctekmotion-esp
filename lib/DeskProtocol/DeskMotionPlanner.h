@@ -201,17 +201,17 @@ class DeskMotionPlanner {
     // known before it — so changed stays false until a second value.
     uint32_t last_change_at = 0;
     bool changed = false;
-    uint32_t started_at = 0;      // first change after resting for the window
-    // When a key the box acts on (a one-shot other than a wake) last went
-    // out — for halt()'s once-per-travel rule.
-    uint32_t key_sent_at = 0;
+    // A key the box acts on (a one-shot other than a wake) went out during
+    // the current travel — for halt()'s once-per-travel rule. Cleared when
+    // the next travel begins, so a key that started this travel from rest
+    // doesn't count.
     bool key_sent = false;
 
     // A decoded height; true when it's a new value.
     bool observe(uint32_t now, float height, uint32_t window) {
       if (height == last_height) return false;
       if (last_height >= 0.0f) {
-        if (!moving(now, window)) started_at = now;  // a new travel begins
+        if (!moving(now, window)) key_sent = false;  // a new travel begins
         last_change_at = now;
         changed = true;
       }
@@ -222,11 +222,8 @@ class DeskMotionPlanner {
     bool moving(uint32_t now, uint32_t window) const {
       return changed && now - last_change_at <= window;
     }
-    void keySent(uint32_t now) {
-      key_sent = true;
-      key_sent_at = now;
-    }
-    bool keySentThisTravel() const { return key_sent && key_sent_at >= started_at; }
+    void keySent() { key_sent = true; }
+    bool keySentThisTravel() const { return key_sent; }
   } travel_;
 
   State state_ = State::kIdle;

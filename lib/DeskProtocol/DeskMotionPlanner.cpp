@@ -170,7 +170,7 @@ void DeskMotionPlanner::servicePending(uint32_t now, bool has_height, float heig
       send_(one_shot_.frame);
       // Every one-shot but a plain wake is a key the box acts on — one that
       // cancels any travel in progress (see halt()).
-      if (one_shot_.frame.data != desk_cmd::Wake.data) travel_.keySent(now);
+      if (one_shot_.frame.data != desk_cmd::Wake.data) travel_.keySent();
     }
   }
 
