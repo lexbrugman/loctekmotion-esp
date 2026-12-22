@@ -189,3 +189,7 @@ release with the same assets, so every build a production device may have run
 stays browsable in chronological order; feature branches only get their
 rolling channel, and a branch's releases are pruned automatically when the
 branch is deleted (see [`cleanup.yml`](.github/workflows/cleanup.yml)).
+
+## License
+
+[MIT](LICENSE)
