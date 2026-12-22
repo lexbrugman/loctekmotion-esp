@@ -81,8 +81,10 @@ void run(DeviceConfig& config) {
   WiFiManagerParameter p_port("mqtt_port", "MQTT port", port_str, sizeof(port_str) - 1);
   WiFiManagerParameter p_user("mqtt_user", "MQTT user", config.mqtt_user,
                               sizeof(config.mqtt_user) - 1);
-  WiFiManagerParameter p_pass("mqtt_pass", "MQTT password", config.mqtt_pass,
-                              sizeof(config.mqtt_pass) - 1);
+  // Never pre-filled: the portal's AP password is public, so the form must
+  // not hand the stored broker password to whoever joins it.
+  WiFiManagerParameter p_pass("mqtt_pass", "MQTT password (blank keeps the current one)",
+                              "", sizeof(config.mqtt_pass) - 1);
   wm.addParameter(&p_id);
   wm.addParameter(&p_name);
   wm.addParameter(&p_host);
@@ -117,7 +119,13 @@ void run(DeviceConfig& config) {
       config.mqtt_port = static_cast<uint16_t>(port);
     }
     setField(config.mqtt_user, p_user.getValue());
-    setField(config.mqtt_pass, p_pass.getValue());
+    // Blank keeps the stored password, unless the user was cleared too —
+    // that is how to go back to a broker without credentials.
+    if (p_pass.getValue()[0] != '\0') {
+      setField(config.mqtt_pass, p_pass.getValue());
+    } else if (config.mqtt_user[0] == '\0') {
+      config.mqtt_pass[0] = '\0';
+    }
     config_store::save(config);
     Serial.println(F("Saved provisioning config"));
   }

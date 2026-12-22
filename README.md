@@ -33,7 +33,9 @@ button within a few seconds, which triggers the same reset without needing
 MQTT (only button presses count - the device restarting itself, e.g. after
 the portal times out while your router is down, never clears the Wi-Fi
 config). Either way the portal pre-fills the MQTT fields with the current
-values, so you can fix a bad host/port/credential in place.
+values, so you can fix a bad host/port/user in place. The password is the
+exception: its field is always empty, and leaving it empty keeps the stored
+one (clear the user as well to remove it).
 
 ### Running more than one
 
